@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScanLine } from "lucide-react";
 
+export const playground = import.meta.env.MODE === "playground";
 export type Row = Record<string, any>;
 export const statusNames: Record<string, string> = {
   Queued: "در صف",
@@ -88,6 +89,7 @@ export function Badge({ value }: { value: string }) {
   );
 }
 export async function api(path: string, opts: RequestInit = {}): Promise<any> {
+  if (playground) return (await import("./playground")).local(path, opts);
   const headers = new Headers(opts.headers),
     token = sessionStorage.getItem("snap-session");
   if (token) headers.set("Authorization", "Bearer " + token);

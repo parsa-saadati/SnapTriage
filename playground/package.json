@@ -1,0 +1,11 @@
+{
+  "name": "snaptriage-playground",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/fas": "1.0.0",
+    "pyodide": "314.0.8",
+    "tesseract.js": "7.0.0"
+  }
+}

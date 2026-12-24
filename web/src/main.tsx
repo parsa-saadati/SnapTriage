@@ -16,10 +16,15 @@ import {
   ShieldCheck,
   Upload,
   UserRound,
+  GitBranch,
+  LockKeyhole,
+  PlayCircle,
+  Sparkles,
 } from "lucide-react";
 import "@fontsource-variable/vazirmatn";
 import {
   api,
+  playground,
   Badge,
   Brand,
   fa,
@@ -127,7 +132,21 @@ function Login({ done }: { done: () => void }) {
     </main>
   );
 }
+const repo = "https://github.com/parsa-saadati/SnapTriage";
+const scenarios = [
+  ["پرداخت ناموفق", "پس از پرداخت، بیشتر سفارش‌ها با خطا مواجه می‌شوند.",
+   "window=5m distinct_customers=76 total_orders=100 callback_failed_orders=92 endpoint=/payment/callback status=500"],
+  ["صورتحساب", "هنگام ارتقای طرح، اعتبار روزهای باقی‌مانده اعمال نشد.",
+   "account=a-84 upgrade_charge=600000 unused_days=8 daily_credit=10000\naccount=a-84 expected_credit=80000 applied_credit=0 invoice_total=600000"],
+  ["رابط کاربری", "دکمهٔ دانلود فاکتور واکنشی ندارد.",
+   "page=invoices action=download target=menu-overlay request_started=false"],
+  ["گزارش مبهم", "صفحهٔ سفارش‌ها گاهی دیر باز می‌شود.", "request=ord-81 status=200"],
+  ["ورودی خودم", "", ""],
+];
+
 function NewTicket() {
+  const [sample, selectSample] = useState(0);
+  const [attempt, reset] = useState(0);
   const [name, setName] = useState(""),
     [err, setErr] = useState(""),
     [busy, setBusy] = useState(false);
@@ -159,8 +178,27 @@ function NewTicket() {
   }
   return (
     <>
-      <Heading title="ثبت تیکت" />
+      {playground ? (
+        <div className="intro">
+          <h1>از گزارش مشتری تا تشخیص مشکل</h1>
+          <p>یک نمونه را انتخاب کنید یا گزارش خودتان را بنویسید. با «ثبت و تحلیل» شدت، تیم مسئول و شواهد را ببینید.</p>
+        </div>
+      ) : <Heading title="ثبت تیکت" />}
+      <div className={playground ? "sandbox" : ""}>
+      {playground && (
+        <div className="choices">
+          <h3><Sparkles size={18} /> انتخاب سناریو</h3>
+          <div className="cases">
+            {scenarios.map(([title], i) => <button key={title} disabled={busy}
+              aria-pressed={sample === i} onClick={() => {
+                selectSample(i); reset(attempt+1); setName(""); setErr(""); setKey(crypto.randomUUID());
+              }}>{title}</button>)}
+          </div>
+          <p><LockKeyhole size={15} /> پردازش در همین مرورگر انجام می‌شود. با بازخوانی صفحه، گزارش‌ها پاک می‌شوند.</p>
+        </div>
+      )}
       <form
+        key={attempt}
         className="panel inputform"
         onSubmit={submit}
         onChange={() => setKey(crypto.randomUUID())}
@@ -169,6 +207,7 @@ function NewTicket() {
           شرح مشکل
           <textarea
             required
+            defaultValue={playground ? scenarios[sample][1] : ""}
             name="description"
             placeholder="کاربر چه مشکلی را در کدام مرحله دیده است؟"
             rows={3}
@@ -178,6 +217,7 @@ function NewTicket() {
           لاگ فنی
           <textarea
             dir="ltr"
+            defaultValue={playground ? scenarios[sample][2] : ""}
             name="log_text"
             rows={5}
             placeholder="Paste log lines…"
@@ -197,9 +237,13 @@ function NewTicket() {
         <Notice text={err} />
         <button className="primary" disabled={busy}>
           <Send size={16} />
-          {busy ? "در حال ثبت…" : "ثبت و تحلیل"}
+          {busy ? (playground ? "در حال تحلیل…" : "در حال ثبت…") : "ثبت و تحلیل"}
         </button>
+        {playground && busy && <p className="progress" role="status">
+          {name ? "در حال آماده‌سازی تشخیص متن تصویر…" : "موتور پایتون در حال اجراست. بار اول کمی زمان می‌برد."}
+        </p>}
       </form>
+      </div>
     </>
   );
 }
@@ -352,11 +396,14 @@ function App() {
   const [me, setMe] = useState<Row | null>(null),
     [loaded, setLoaded] = useState(false),
     [authErr, setAuthErr] = useState(""),
-    [path, setPath] = useState(location.hash.slice(1) || "/tickets");
+    [path, setPath] = useState(location.hash.slice(1) || (playground ? "/new" : "/tickets"));
   async function identify() {
     try {
       setAuthErr("");
-      if (sessionStorage.getItem("snap-session")) setMe(await api("/v1/me"));
+      if (playground) {
+        setMe({ username: "Guest", role: "operator", environment: "Playground" });
+        void import("./playground");
+      } else if (sessionStorage.getItem("snap-session")) setMe(await api("/v1/me"));
     } catch (e) {
       setAuthErr((e as Error).message);
     } finally {
@@ -365,7 +412,10 @@ function App() {
   }
   useEffect(() => {
     void identify();
-    const route = () => setPath(location.hash.slice(1) || "/tickets"),
+    const route = () => {
+      setPath(location.hash.slice(1) || (playground ? "/new" : "/tickets"));
+      window.scrollTo(0, 0);
+    },
       out = () => setMe(null);
     addEventListener("hashchange", route);
     addEventListener("signed-out", out);
@@ -386,7 +436,7 @@ function App() {
     dash = path === "/metrics" && me.role === "lead",
     isNew = path === "/new";
   return (
-    <div className="shell">
+    <div className={playground ? "shell public" : "shell"}>
       <aside>
         <Brand />
         <div className="env">
@@ -409,7 +459,11 @@ function App() {
             </a>
           )}
         </nav>
-        <div className="sidebottom">
+        {playground ? <div className="sidebottom resources">
+          <a href={repo} target="_blank" rel="noreferrer"><GitBranch size={17} /> GitHub</a>
+          <a href="https://raw.githubusercontent.com/parsa-saadati/SnapTriage/main/docs/media/snaptriage.mp4"
+            target="_blank" rel="noreferrer"><PlayCircle size={17} /> ویدئوی معرفی</a>
+        </div> : <div className="sidebottom">
           <a href="/docs">
             <FileText size={16} />
             مستندات API
@@ -434,7 +488,7 @@ function App() {
               <LogOut size={16} />
             </button>
           </div>
-        </div>
+        </div>}
       </aside>
       <main className="workspace">
         <header className="top">
@@ -449,7 +503,7 @@ function App() {
                   : "تیکت‌ها"}
           </span>
           <span className="envtag" dir="ltr">
-            {me.environment}
+            {playground ? "On-device · Python + OCR" : me.environment}
           </span>
         </header>
         <div className="content">

@@ -59,6 +59,22 @@ The archive excludes active sessions. It still includes sensitive data and passw
 
 `docker compose exec api python -m snaptriage.retention --days 30` **permanently** clears descriptions, logs, images and extracted evidence for tickets whose analysis ended more than 30 days ago. It uses processing time even for unresolved reports. Review your retention policy before scheduling this command. Action records, identifiers, delivery receipts, backups and remote issues have independent lifetimes.
 
+## Public playground
+
+GitHub Pages publishes only the generated playground/dist directory. Its build selects the shared decision code, rules and public documents explicitly. Review changes to the product catalog before publishing. Private deployments should keep internal documents outside this public repository.
+
+To reproduce the Pages build from the repository root with Node 24, Python 3.11+ and Chrome installed, run the following.
+
+```sh
+npm ci --prefix web
+npm ci --prefix playground --ignore-scripts
+npm run build --prefix web -- --mode playground --base ./ --outDir ../playground/dist --emptyOutDir
+python playground/build.py
+python -m http.server 18840 --bind 127.0.0.1 --directory playground/dist
+```
+
+Run `node playground/test.mjs` in another terminal. The test exercises synthetic data, checks for unexpected requests, then reloads the tab to verify that reports disappear. Production builds use commit-pinned Python source from the repository, locked npm dependencies and Python wheels verified against the Pyodide package manifest.
+
 ## Testing
 
 - `python scripts/ci.py` creates a disposable Compose project, checks the runtime role, runs integration tests, validates the reference and acceptance sets, then verifies backup and recovery. No provider credentials are needed.

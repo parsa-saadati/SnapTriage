@@ -749,3 +749,40 @@ td a {
 .ownership small { margin-top: 8px; display: block; }
 .productdoc p { white-space: pre-wrap; }
 .ownership, td, .heading { overflow-wrap: anywhere; }
+
+.intro { margin-bottom: 26px; }
+.intro p { margin-top: 6px; color: #466054; }
+.sandbox { display: grid; grid-template-columns: minmax(0, 1fr) 242px; gap: 30px; align-items: start; }
+.sandbox .inputform { grid-area: 1 / 1; width: 100%; max-width: none; }
+.sandbox textarea { resize: vertical; min-width: 0; width: 100%; }
+.sandbox textarea[dir=ltr] { font: 14px/1.65 Consolas, monospace; background: #f7faf6; }
+.choices h3, .resources a { display: flex; align-items: center; gap: 9px; }
+.choices h3 { margin: 8px 0 16px; }
+.cases { display: grid; gap: 5px; }
+.cases button { justify-content: flex-start; background: transparent; border-color: transparent; gap: 12px; }
+.cases button::before { content: ""; height: 10px; width: 10px; border-radius: 50%; border: 1px solid #799d88; }
+.cases button:hover { background: #e8eee6; }
+.cases button[aria-pressed=true] { background: #dcedde; color: #064534; font-weight: 680; }
+.cases button[aria-pressed=true]::before { background: #15644e; border-color: #15644e; }
+.choices p { font-size: 13px; margin-top: 18px; padding: 18px 4px; border-top: 1px solid #d5dfd6; color: #466054; }
+.choices p svg { display: inline; vertical-align: middle; margin-left: 4px; }
+.tryagain { display: inline-block; font-size: 14px; margin-top: 8px; }
+.progress { color: #195743; font-size: 14px; }
+.public button:focus-visible, .public a:focus-visible { outline: 3px solid #6ab995; outline-offset: 2px; }
+@media (max-width: 1020px) {
+  .sandbox { display: flex; flex-direction: column; gap: 14px; }
+  .cases { display: flex; flex-wrap: wrap; }
+  .cases button { font-size: 13px; padding: 6px 9px; gap: 6px; }
+  .choices h3 { display: none; }
+  .choices p { border: 0; padding: 0; margin-top: 9px; }
+  .intro { margin-bottom: 12px; }
+  .intro p { font-size: 14px; }
+}
+@media (max-width: 640px) {
+  .resources a:first-child { display: flex; padding: 4px; font-size: 14px; }
+  .sandbox textarea[name=description] { height: 70px; }
+  .sandbox textarea[name=log_text] { height: 110px; }
+  .sandbox .drop { padding: 10px; display: flex; flex-wrap: wrap; justify-content: center; }
+  .sandbox button.primary { width: 100%; }
+  .public nav { padding-top: 3px; }
+}

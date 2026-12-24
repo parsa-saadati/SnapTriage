@@ -1,0 +1,69 @@
+name: Public playground
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build the guest workbench
+        run: |
+          npm ci --prefix web
+          npm ci --prefix playground --ignore-scripts
+          npm run build --prefix web -- --mode playground --base ./ --outDir ../playground/dist --emptyOutDir
+          python3 playground/build.py
+      - name: Test rules, OCR and privacy in Chrome
+        run: |
+          python3 -m http.server 18840 --bind 127.0.0.1 --directory playground/dist > "$RUNNER_TEMP/preview.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          node playground/test.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: playground/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the published URL without a signed-in session
+        env:
+          PLAYGROUND_URL: https://parsa-saadati.github.io/SnapTriage/
+        run: |
+          npm ci --prefix web --ignore-scripts
+          curl --retry 5 --retry-delay 4 --retry-all-errors --fail --silent "$PLAYGROUND_URL" -o /dev/null
+          node playground/test.mjs

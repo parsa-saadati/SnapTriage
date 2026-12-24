@@ -4,9 +4,17 @@
 
 A Persian-first support inbox that turns a customer report, a technical log and an optional screenshot into an evidence-backed engineering handoff. Operators can check the source, claim the ticket, share a verified incident with GitHub and record the resolution.
 
-**[Watch the 41-second walkthrough](https://raw.githubusercontent.com/parsa-saadati/SnapTriage/main/docs/media/snaptriage.mp4)** · [Operations guide](docs/operations.md) · [Routing rules](config/routes.json) · [Integration tests](tests)
+**[Try SnapTriage in your browser](https://parsa-saadati.github.io/SnapTriage/)** · [Watch the 41-second walkthrough](https://raw.githubusercontent.com/parsa-saadati/SnapTriage/main/docs/media/snaptriage.mp4) · [Operations guide](docs/operations.md) · [Routing rules](config/routes.json) · [Integration tests](tests)
 
 [![Payment callback incident with a log citation, severity, owner and processing timeline in the Persian interface](docs/media/triage.png)](docs/media/snaptriage.mp4)
+
+## Try a ticket without signing in
+
+Open the [public playground](https://parsa-saadati.github.io/SnapTriage/) and click **ثبت و تحلیل** to analyze the prefilled payment incident. Change the log, choose another scenario, or attach a screenshot. Try **قبول مسئولیت** to claim a ticket and **ثبت حل مشکل** to resolve it.
+
+The Pages build runs the same Python decision and evidence modules in a Web Worker using Pyodide. Tesseract.js reads Persian and English screenshots locally. The first run loads the Python runtime, and the OCR language files load on demand. Only public sample documents are included. Up to 50 reports live in memory in the current page and disappear on reload. Use synthetic data.
+
+The [Docker installation](#run-locally) adds authenticated multi-user access, durable PostgreSQL jobs, semantic retrieval, usage metrics and optional Gemini and GitHub delivery. The browser edition looks up the document selected by the rule directly and has no access to those services.
 
 ## A payment incident, end to end
 

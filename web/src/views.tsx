@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   api,
+  playground,
   Badge,
   fa,
   Notice,
@@ -126,6 +127,8 @@ function Publish({ id }: { id: string }) {
   );
 }
 const stages: Record<string, string> = {
+  runtime: "آماده‌سازی موتور پایتون",
+  rules: "تحلیل شواهد و قواعد تریاژ",
   log: "تحلیل لاگ",
   image: "تحلیل تصویر",
   search: "جست‌وجوی سند",
@@ -224,6 +227,7 @@ export function Ticket({ id, lead, username }: { id: string; lead: boolean; user
             تیکت‌ها / {id.slice(0, 8)}
           </a>
           <h1>{t.description}</h1>
+          {playground && <a className="tryagain" href="#/new">تحلیل یک گزارش دیگر ←</a>}
         </div>
         <Badge value={t.status} />
       </div>
@@ -321,7 +325,7 @@ export function Ticket({ id, lead, username }: { id: string; lead: boolean; user
               <Clock3 />
               مسیر پردازش
             </h3>
-            <p>انتظار تا اولین پردازش: {elapsed(t.created_at, t.history.find((e: Row) => e.event === "started")?.at)}</p>
+            {!playground && <p>انتظار تا اولین پردازش: {elapsed(t.created_at, t.history.find((e: Row) => e.event === "started")?.at)}</p>}
             {terminal(t.status) && <p>زمان ثبت تا نتیجه: {elapsed(t.created_at, t.updated_at)}</p>}
             <div className="timeline">
               {t.history.map((e: Row, i: number) => (
@@ -345,7 +349,7 @@ export function Ticket({ id, lead, username }: { id: string; lead: boolean; user
               ))}
             </div>
           </section>
-          {terminal(t.status) && <Publish id={id} />}
+          {!playground && terminal(t.status) && <Publish id={id} />}
           {lead && terminal(t.status) && (
             <section className="panel block">
               <button onClick={() => showUsage(!usage)}>
