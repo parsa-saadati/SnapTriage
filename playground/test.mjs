@@ -8,6 +8,9 @@ const issues = [];
 page.on("pageerror", e => issues.push(e.message));
 page.on("console", m => { if (m.type() === "error") console.error(m.text().slice(0, 240)); });
 page.on("request", r => {
+  // Chromium may report the in-memory standard library as a request.
+  const url = new URL(r.url());
+  if (url.protocol === "blob:" && url.origin === new URL(base).origin && r.method() === "GET") return;
   if (r.method() !== "GET" || !r.url().startsWith(base) || r.url().includes("/v1/")) {
     issues.push("Unexpected request " + new URL(r.url()).pathname);
   }
