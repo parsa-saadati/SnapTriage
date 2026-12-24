@@ -1,0 +1,56 @@
+{
+  "D1": {
+    "path": "payments.md",
+    "version": 1,
+    "url": "/docs/payments#callback",
+    "title": "پردازش بازگشت از درگاه"
+  },
+  "D2": {
+    "path": "checkout-ui.md",
+    "version": 1,
+    "url": "/docs/checkout-ui#layout",
+    "title": "نمایش صفحهٔ پرداخت و رسید"
+  },
+  "D3": {
+    "path": "ledger.md",
+    "version": 1,
+    "url": "/docs/ledger#debits",
+    "title": "تطبیق کسر وجه"
+  },
+  "D4": {
+    "path": "pricing.md",
+    "version": 1,
+    "url": "/docs/pricing#coupons",
+    "title": "قیمت سبد و انقضای تخفیف"
+  },
+  "D5": {
+    "path": "gateway.md",
+    "version": 1,
+    "url": "/docs/gateway#session",
+    "title": "اعتبار نشست درگاه"
+  },
+  "D6": {
+    "path": "subscriptions.md",
+    "version": 1,
+    "url": "/docs/subscriptions#activation",
+    "title": "صف فعال‌سازی اشتراک"
+  },
+  "D7": {
+    "path": "subscription-ui.md",
+    "version": 1,
+    "url": "/docs/subscription-ui#display",
+    "title": "نمایش وضعیت و زبان اشتراک"
+  },
+  "D8": {
+    "path": "invoices.md",
+    "version": 1,
+    "url": "/docs/invoices#calculation",
+    "title": "محاسبهٔ صورتحساب و اعتبار"
+  },
+  "D9": {
+    "path": "renewals.md",
+    "version": 1,
+    "url": "/docs/renewals#cancellation",
+    "title": "لغو و تطبیق تمدید"
+  }
+}

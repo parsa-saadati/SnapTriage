@@ -1,0 +1,4 @@
+{
+  "description": "تعدادی از مشترک‌ها بعد از پرداخت دسترسی ندارند.",
+  "log_text": "window=10:00..10:10 paid_accounts_without_access=40\nwindow=10:00..10:10 queue=activation state=halted pending_paid_accounts=40"
+}

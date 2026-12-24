@@ -1,0 +1,145 @@
+{
+  "10": {
+    "status": "Needs Human Review",
+    "severity": null,
+    "owner_team": null,
+    "doc_id": null,
+    "rationale": "تصویر آب‌وهوا به مشکل گزارش‌شده ارتباطی ندارد.",
+    "question": "در کدام مرحله خطا رخ داد و می‌توانید تصویر همان صفحهٔ خطا را بفرستید؟"
+  },
+  "11": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Backend",
+    "doc_id": "D6",
+    "rationale": "پرداخت موفق و کار متوقف‌شدهٔ همان حساب مشخص‌اند."
+  },
+  "12": {
+    "status": "Ready",
+    "severity": "Critical",
+    "owner_team": "Backend",
+    "doc_id": "D6",
+    "rationale": "۴۰ حساب پرداخت‌شده هم‌زمان با توقف صف دسترسی ندارند."
+  },
+  "13": {
+    "status": "Ready",
+    "severity": "Low",
+    "owner_team": "Frontend",
+    "doc_id": "D7",
+    "rationale": "شناسهٔ اشتراک یکی است. API لغو را ثبت کرده و تصویر تاریخ تمدید را نشان می‌دهد."
+  },
+  "14": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Billing",
+    "doc_id": "D8",
+    "rationale": "ریز محاسبهٔ حساب، اعتبار مورد انتظار و اعتبار اعمال‌شده را نشان می‌دهد."
+  },
+  "15": {
+    "status": "Ready",
+    "severity": "Critical",
+    "owner_team": "Billing",
+    "doc_id": "D9",
+    "rationale": "لغو پیش از تمدید و برداشت بانکی قطعی برای ۲۸ مشتری به هم مرتبط‌اند."
+  },
+  "16": {
+    "status": "Ready",
+    "severity": "Low",
+    "owner_team": "Frontend",
+    "doc_id": "D7",
+    "rationale": "فایل قابل دریافت است و اختلاف زبان به نام ماه محدود است."
+  },
+  "17": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Billing",
+    "doc_id": "D8",
+    "rationale": "در همان نسخهٔ جدول، نرخ اعمال‌شده با نرخ فعال فرق دارد."
+  },
+  "18": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Backend",
+    "doc_id": null,
+    "rationale": "خطای خواندن قالب در سرویس رسید شاهد کافی است. مجموعه، سند مرتبط ندارد."
+  },
+  "19": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Frontend",
+    "doc_id": "D2",
+    "rationale": "رویداد کلیک روی لایهٔ منو ثبت شده و دانلود شروع نشده است."
+  },
+  "20": {
+    "status": "Needs Human Review",
+    "severity": null,
+    "owner_team": null,
+    "doc_id": null,
+    "rationale": "تصویر تار است و زمان، شناسهٔ سفارش و وضعیت پرداخت معلوم نیست.",
+    "question": "زمان تقریبی پرداخت و شناسهٔ سفارش را می‌فرستید؟"
+  },
+  "01": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Backend",
+    "doc_id": "D1",
+    "rationale": "خط دوم لاگ برای همین سفارش خطای ۵۰۰ بازگشت را ثبت کرده است."
+  },
+  "02": {
+    "status": "Ready",
+    "severity": "Critical",
+    "owner_team": "Backend",
+    "doc_id": "D1",
+    "rationale": "در پنجرهٔ پنج‌دقیقه‌ای ۹۲ از ۱۰۰ سفارش و چند مشتری درگیرند."
+  },
+  "03": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Frontend",
+    "doc_id": "D2",
+    "rationale": "پنجرهٔ رضایت روی دکمهٔ پرداخت قرار گرفته است."
+  },
+  "04": {
+    "status": "Ready",
+    "severity": "Low",
+    "owner_team": "Frontend",
+    "doc_id": "D2",
+    "rationale": "هم‌پوشانی در عنوان است و مبلغ و عمل ادامه سالم‌اند."
+  },
+  "05": {
+    "status": "Ready",
+    "severity": "Critical",
+    "owner_team": "Billing",
+    "doc_id": "D3",
+    "rationale": "دو برداشت قطعی یک سفارش و تکرار در ۱۸ سفارش ثبت شده است."
+  },
+  "06": {
+    "status": "Needs Human Review",
+    "severity": null,
+    "owner_team": null,
+    "doc_id": null,
+    "rationale": "دو پیامک و یک رسید ناخوانا وضعیت قطعی دفتر مالی را تعیین نمی‌کنند.",
+    "question": "شمارهٔ پیگیری چیست و وضعیت نهایی هر دو تراکنش در دفتر مالی چه بوده است؟"
+  },
+  "07": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Billing",
+    "doc_id": "D4",
+    "rationale": "زمان محاسبه بعد از انقضاست و قانون همچنان اعمال شده است."
+  },
+  "08": {
+    "status": "Ready",
+    "severity": "Low",
+    "owner_team": "Frontend",
+    "doc_id": "D2",
+    "rationale": "رسید موفق است و مبلغ فارسی جداکنندهٔ هزارگان ندارد."
+  },
+  "09": {
+    "status": "Ready",
+    "severity": "Medium",
+    "owner_team": "Backend",
+    "doc_id": "D5",
+    "rationale": "انقضای نشست و نبود بازگشت برای همان سفارش ثبت شده است."
+  }
+}

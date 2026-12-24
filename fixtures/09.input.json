@@ -1,0 +1,4 @@
+{
+  "description": "درگاه بسته شد و سفارش در انتظار مانده.",
+  "log_text": "order=o-91 session=s-4 event=gateway_session_expired\norder=o-91 callback_received=false"
+}

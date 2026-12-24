@@ -1,0 +1,4 @@
+{
+  "description": "بعد از لغو تمدید، باز هم از مشتری‌ها برداشت شده.",
+  "log_text": "reconcile distinct_customers=28 cancellation=confirmed cancelled_before_renewal=true\nsame_cohort renewed_debts=28 bank_debits_settled=28"
+}

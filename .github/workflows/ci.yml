@@ -1,0 +1,17 @@
+name: SnapTriage integration
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build, test and restore a ticket on a fresh Compose stack
+        run: python3 scripts/ci.py

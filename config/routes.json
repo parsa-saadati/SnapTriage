@@ -1,0 +1,18 @@
+[
+  {
+    "service": "storage",
+    "code": "QUOTA_EXCEEDED",
+    "team": "Backend",
+    "severity": "Medium",
+    "hypothesis": "فضای ذخیره‌سازی حساب به سقف مجاز رسیده است.",
+    "next_action": "مصرف و سقف فضای حساب را بررسی کنید و نتیجه را به کاربر اطلاع دهید."
+  },
+  {
+    "service": "identity",
+    "code": "TOKEN_EXPIRED",
+    "team": "Backend",
+    "severity": "Low",
+    "hypothesis": "اعتبار نشست کاربر به پایان رسیده است.",
+    "next_action": "زمان انقضای نشست و نتیجهٔ تمدید خودکار را بررسی کنید."
+  }
+]

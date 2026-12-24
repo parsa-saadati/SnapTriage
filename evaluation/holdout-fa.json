@@ -1,0 +1,106 @@
+[
+  {
+    "id": "A",
+    "input": {
+      "description": "رسید خرید آبان باز نمی‌شود و خطای سرور نشان می‌دهد.",
+      "log_text": "order=u-770 GET /receipt -> 500 error=template_read"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Medium",
+      "owner_team": "Backend",
+      "doc_id": null
+    }
+  },
+  {
+    "id": "B",
+    "input": {
+      "description": "پس از بازگشت از بانک سفارش من معلق مانده.",
+      "log_text": "order=s-11 POST /payment/callback -> 500"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Medium",
+      "owner_team": "Backend",
+      "doc_id": "D1"
+    }
+  },
+  {
+    "id": "C",
+    "input": {
+      "description": "آمار امروز نشان می‌دهد پرداخت چند مشتری به فروشگاه برنگشته است.",
+      "log_text": "window=09:11..09:16 endpoint=/payment/callback callback_failed_orders=9 total_orders=12 distinct_customers=7"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Critical",
+      "owner_team": "Backend",
+      "doc_id": "D1"
+    }
+  },
+  {
+    "id": "D",
+    "input": {
+      "description": "فقط نیمی از اعتبار اشتراک در صورتحساب جدید آمده.",
+      "log_text": "account=p91 expected_credit=96000 applied_credit=48000"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Medium",
+      "owner_team": "Billing",
+      "doc_id": "D8"
+    }
+  },
+  {
+    "id": "E",
+    "input": {
+      "description": "پول از حسابم رفته ولی شماره مرجع ندارم.",
+      "log_text": "application started"
+    },
+    "expected": {
+      "status": "Needs Human Review",
+      "severity": null,
+      "owner_team": null,
+      "doc_id": null
+    }
+  },
+  {
+    "id": "F",
+    "input": {
+      "description": "دکمه دانلود صورتحساب لمس می‌شود اما هیچ درخواستی دیده نمی‌شود.",
+      "log_text": "event=tap target=menu_overlay request_started=false"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Medium",
+      "owner_team": "Frontend",
+      "doc_id": "D2"
+    }
+  },
+  {
+    "id": "G",
+    "input": {
+      "description": "پرداخت اقساط انجام شده اما دسترسی چند مشترک برقرار نشده.",
+      "log_text": "window=07:20..07:29 paid_accounts_without_access=12\nwindow=07:20..07:29 queue=activation state=halted"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Critical",
+      "owner_team": "Backend",
+      "doc_id": "D6"
+    }
+  },
+  {
+    "id": "H",
+    "input": {
+      "description": "نمی‌دانم سفارش ثبت شده یا خیر.",
+      "log_text": "heartbeat ok"
+    },
+    "expected": {
+      "status": "Needs Human Review",
+      "severity": null,
+      "owner_team": null,
+      "doc_id": null
+    }
+  }
+]

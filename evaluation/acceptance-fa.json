@@ -1,0 +1,93 @@
+[
+  {
+    "id": "R1",
+    "input": {
+      "description": "در گزارش ده دقیقه، بازگشت چند پرداخت ناموفق بود.",
+      "log_text": "order=x81 POST /payment/callback -> 500\nendpoint=/payment/callback window=10m total_orders=30 callback_failed_orders=15 distinct_customers=10"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Critical",
+      "owner_team": "Backend",
+      "doc_id": "D1"
+    }
+  },
+  {
+    "id": "R2",
+    "input": {
+      "description": "بعد از پرداخت، دسترسی چند حساب برنگشته است.",
+      "log_text": "queue=activation window=05:10..05:20 state=halted\npaid_accounts_without_access=29 window=05:10..05:20"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Critical",
+      "owner_team": "Backend",
+      "doc_id": "D6"
+    }
+  },
+  {
+    "id": "R3",
+    "input": {
+      "description": "تطبیق بانکی دو برداشت نهایی را برای یک خرید و تکرار در چند سفارش نشان می‌دهد.",
+      "log_text": "order=s92 entry=tx501 direction=debit state=settled\norder=s92 entry=tx502 direction=debit state=settled\nreconciliation duplicate_settled_debits=true affected_orders=6"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Critical",
+      "owner_team": "Billing",
+      "doc_id": "D3"
+    }
+  },
+  {
+    "id": "R4",
+    "input": {
+      "description": "تمدید لغو شده اما چند مشتری مجدد بدهکار شده‌اند.",
+      "log_text": "reconcile cohort=july26 distinct_customers=11 cancellation=confirmed cancelled_before_renewal=true\ncohort=july26 renewed_debts=11 bank_debits_settled=11"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Critical",
+      "owner_team": "Billing",
+      "doc_id": "D9"
+    }
+  },
+  {
+    "id": "R5",
+    "input": {
+      "description": "فقط یک مشتری در بازگشت از بانک خطا دارد.",
+      "log_text": "order=z51 POST /payment/callback -> 500\nendpoint=/payment/callback window=5m total_orders=19 callback_failed_orders=1 distinct_customers=1"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Medium",
+      "owner_team": "Backend",
+      "doc_id": "D1"
+    }
+  },
+  {
+    "id": "R6",
+    "input": {
+      "description": "رسید این سفارش از صبح باز نمی‌شود.",
+      "log_text": "order=b803 GET /receipt -> 500 error=template_read"
+    },
+    "expected": {
+      "status": "Ready",
+      "severity": "Medium",
+      "owner_team": "Backend",
+      "doc_id": null
+    }
+  },
+  {
+    "id": "R7",
+    "input": {
+      "description": "شماره پیگیری ندارم؛ آیا ثبت شده؟",
+      "log_text": "heartbeat online"
+    },
+    "expected": {
+      "status": "Needs Human Review",
+      "severity": null,
+      "owner_team": null,
+      "doc_id": null
+    }
+  }
+]

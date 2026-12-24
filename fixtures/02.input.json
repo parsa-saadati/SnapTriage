@@ -1,0 +1,4 @@
+{
+  "description": "بیشتر سفارش‌های این چند دقیقه بعد از پرداخت خطا می‌دهند.",
+  "log_text": "window=5m distinct_customers=76 total_orders=100 callback_failed_orders=92 endpoint=/payment/callback status=500"
+}

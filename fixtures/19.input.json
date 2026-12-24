@@ -1,0 +1,4 @@
+{
+  "description": "روی موبایل دانلود صورتحساب را می‌زنم و هیچ اتفاقی نمی‌افتد.",
+  "log_text": "viewport=390x844 action=tap intended_target=invoice-download\nhit_test target=nav-menu-overlay request_started=false"
+}

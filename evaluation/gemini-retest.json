@@ -1,0 +1,100 @@
+{
+  "dataset": "reference",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "prompts": [
+    "visual-evidence-fa-v1",
+    "triage-v1"
+  ],
+  "encoder": "multilingual-MiniLM-L12-v2@e8f8c211:int8",
+  "cases": [
+    {
+      "id": "04",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Low",
+        "owner_team": "Frontend",
+        "doc_id": "D2"
+      },
+      "errors": [],
+      "seconds": 33.44,
+      "input_tokens": 1922,
+      "output_tokens": 372,
+      "unknown_cost_calls": 2,
+      "estimated_usd": 0.0010385,
+      "calls": 4,
+      "reason": null,
+      "call_errors": [
+        "http_503",
+        "http_503"
+      ]
+    },
+    {
+      "id": "08",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Low",
+        "owner_team": "Frontend",
+        "doc_id": "D2"
+      },
+      "errors": [],
+      "seconds": 17.86,
+      "input_tokens": 1881,
+      "output_tokens": 339,
+      "unknown_cost_calls": 0,
+      "estimated_usd": 0.00097875,
+      "calls": 2,
+      "reason": null,
+      "call_errors": []
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "D1",
+      "version": 1,
+      "fingerprint": "e5ec471ff7397239ace7ad71bf8579829d0981deab8843dade3b166b5834d05d"
+    },
+    {
+      "doc_id": "D2",
+      "version": 1,
+      "fingerprint": "2c910c0aa294e42606c13bd321af8aa37950df614a221ce7045f8f32e5d7a221"
+    },
+    {
+      "doc_id": "D3",
+      "version": 1,
+      "fingerprint": "82df08a1bda351de6a3e8475a937b180a3206db84122593a60c4f98966632a81"
+    },
+    {
+      "doc_id": "D4",
+      "version": 1,
+      "fingerprint": "2c4e04920e9d9a8cac361cd7dcbb045af6bcc191993e09d27bd7fddb3cb43a67"
+    },
+    {
+      "doc_id": "D5",
+      "version": 1,
+      "fingerprint": "62a57c77160dba1e762c502868f9dfc57710ddff1013cfe9d781166217456e14"
+    },
+    {
+      "doc_id": "D6",
+      "version": 1,
+      "fingerprint": "6eef7882f5ffb9a15b839e5f8c4348bab062211f459f8dbe4b70a6e3b2e7e402"
+    },
+    {
+      "doc_id": "D7",
+      "version": 1,
+      "fingerprint": "32472d589e81c148cd4e5dc4332f27efd898f3981ff81686a26b2c5578d505f5"
+    },
+    {
+      "doc_id": "D8",
+      "version": 1,
+      "fingerprint": "9582f3ef1858717395a1ddab0e46ac9ba62531aaf91add63232c94fe0726ab91"
+    },
+    {
+      "doc_id": "D9",
+      "version": 1,
+      "fingerprint": "557dc480401c9812867757d7fad963158d6fe31747e7175109fd93a90dd5c4a2"
+    }
+  ],
+  "seconds": 52.22,
+  "reserved_usd": 0.019859
+}

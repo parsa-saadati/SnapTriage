@@ -1,0 +1,4 @@
+{
+  "description": "در هزینهٔ ارتقای طرح، روزهای مانده را حساب نکرده‌اند.",
+  "log_text": "account=a-84 upgrade_charge=600000 unused_days=8 daily_credit=10000\naccount=a-84 expected_credit=80000 applied_credit=0 invoice_total=600000"
+}

@@ -1,0 +1,4 @@
+{
+  "description": "قیمت بعد از وارد کردن کد تخفیف درست نیست.",
+  "log_text": "cart=c-73 at=2026-04-12T09:00Z subtotal=500000\ncoupon=SPRING valid_until=2026-04-10T23:59Z applied=true total=450000"
+}

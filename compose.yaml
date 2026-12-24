@@ -1,0 +1,110 @@
+name: snaptriage
+x-app: &app
+  image: ${SNAPTRIAGE_IMAGE:-snaptriage-local:dev}
+  pull_policy: never
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs: ["/tmp:size=256m,mode=1777,noexec,nosuid"]
+  environment: &settings
+    PGHOST: postgres
+    PGDATABASE: snaptriage
+    PGUSER: snaptriage_runtime
+    SNAPTRIAGE_DB_PASSWORD_FILE: /runtime-secret/password
+    REDIS_URL: redis://redis:6379/0
+    SNAPTRIAGE_GITHUB_REPO: ${SNAPTRIAGE_GITHUB_REPO:-}
+    SNAPTRIAGE_GITHUB_MODE: ${SNAPTRIAGE_GITHUB_MODE:-rest}
+    SNAPTRIAGE_GITHUB_ENABLED: ${SNAPTRIAGE_GITHUB_TOKEN:+yes}
+  volumes:
+    - runtime-secret:/runtime-secret:ro
+    - ./config:/app/config:ro
+services:
+  postgres:
+    restart: unless-stopped
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: snaptriage
+      POSTGRES_DB: snaptriage
+      POSTGRES_PASSWORD_FILE: /db-secret/password
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        if [ ! -s /db-secret/password ]; then
+          openssl rand -hex 32 > /db-secret/password.tmp
+          chmod 444 /db-secret/password.tmp
+          mv /db-secret/password.tmp /db-secret/password
+        fi
+        if [ ! -s /runtime-secret/password ]; then
+          openssl rand -hex 32 > /runtime-secret/password.tmp
+          chmod 444 /runtime-secret/password.tmp
+          mv /runtime-secret/password.tmp /runtime-secret/password
+        fi
+        exec docker-entrypoint.sh postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - db-secret:/db-secret
+      - runtime-secret:/runtime-secret
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-U","snaptriage","-d","snaptriage"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init:
+    <<: *app
+    build: .
+    environment:
+      <<: *settings
+      PGUSER: snaptriage
+      SNAPTRIAGE_DB_PASSWORD_FILE: /db-secret/password
+      SNAPTRIAGE_RUNTIME_PASSWORD_FILE: /runtime-secret/password
+    volumes:
+      - db-secret:/db-secret:ro
+      - runtime-secret:/runtime-secret:ro
+      - ./config:/app/config:ro
+    command: ["python","-m","snaptriage.bootstrap"]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    restart: unless-stopped
+    <<: *app
+    ports: ["127.0.0.1:${SNAPTRIAGE_PORT:-18764}:8000"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready',timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  worker:
+    <<: *app
+    environment:
+      <<: *settings
+      SNAPTRIAGE_GITHUB_TOKEN: ${SNAPTRIAGE_GITHUB_TOKEN:-}
+      SNAPTRIAGE_PRICES_JSON: ${SNAPTRIAGE_PRICES_JSON:-}
+      SNAPTRIAGE_TRIAGE: ${SNAPTRIAGE_TRIAGE:-offline}
+      SNAPTRIAGE_VISION: ${SNAPTRIAGE_VISION:-offline}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SNAPTRIAGE_GEMINI_MODEL: ${SNAPTRIAGE_GEMINI_MODEL:-}
+    command: ["python","-m","snaptriage.worker"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","python","-c","import os,time; assert time.time()-os.path.getmtime('/tmp/snaptriage-worker')<120"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      init: {condition: service_completed_successfully}
+volumes:
+  pgdata:
+  runtime-secret:
+  db-secret:

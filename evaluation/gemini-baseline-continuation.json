@@ -1,0 +1,192 @@
+{
+  "dataset": "reference",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "prompts": [
+    "visual-evidence-fa-v1",
+    "triage-v1"
+  ],
+  "encoder": "multilingual-MiniLM-L12-v2@e8f8c211:int8",
+  "cases": [
+    {
+      "id": "14",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Medium",
+        "owner_team": "Billing",
+        "doc_id": "D8"
+      },
+      "errors": [],
+      "seconds": 4.93,
+      "input_tokens": 587,
+      "output_tokens": 186,
+      "unknown_cost_calls": 0,
+      "estimated_usd": 0.00042575,
+      "calls": 1,
+      "reason": null,
+      "call_errors": []
+    },
+    {
+      "id": "15",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Critical",
+        "owner_team": "Billing",
+        "doc_id": "D9"
+      },
+      "errors": [],
+      "seconds": 36.13,
+      "input_tokens": 558,
+      "output_tokens": 195,
+      "unknown_cost_calls": 1,
+      "estimated_usd": 0.000432,
+      "calls": 2,
+      "reason": null,
+      "call_errors": [
+        "vision_transport"
+      ]
+    },
+    {
+      "id": "16",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Low",
+        "owner_team": "Frontend",
+        "doc_id": "D7"
+      },
+      "errors": [],
+      "seconds": 20.46,
+      "input_tokens": 1883,
+      "output_tokens": 354,
+      "unknown_cost_calls": 0,
+      "estimated_usd": 0.00100175,
+      "calls": 2,
+      "reason": null,
+      "call_errors": []
+    },
+    {
+      "id": "17",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Medium",
+        "owner_team": "Billing",
+        "doc_id": "D8"
+      },
+      "errors": [],
+      "seconds": 13.54,
+      "input_tokens": 588,
+      "output_tokens": 178,
+      "unknown_cost_calls": 0,
+      "estimated_usd": 0.000414,
+      "calls": 1,
+      "reason": null,
+      "call_errors": []
+    },
+    {
+      "id": "18",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Medium",
+        "owner_team": "Backend",
+        "doc_id": null
+      },
+      "errors": [],
+      "seconds": 6.02,
+      "input_tokens": 529,
+      "output_tokens": 150,
+      "unknown_cost_calls": 0,
+      "estimated_usd": 0.00035725,
+      "calls": 1,
+      "reason": null,
+      "call_errors": []
+    },
+    {
+      "id": "19",
+      "predicted": {
+        "status": "Ready",
+        "severity": "Medium",
+        "owner_team": "Frontend",
+        "doc_id": "D2"
+      },
+      "errors": [],
+      "seconds": 45.79,
+      "input_tokens": 592,
+      "output_tokens": 151,
+      "unknown_cost_calls": 2,
+      "estimated_usd": 0.0003745,
+      "calls": 3,
+      "reason": null,
+      "call_errors": [
+        "http_503",
+        "vision_transport"
+      ]
+    },
+    {
+      "id": "20",
+      "predicted": {
+        "status": "Needs Human Review",
+        "severity": null,
+        "owner_team": null,
+        "doc_id": null
+      },
+      "errors": [],
+      "seconds": 22.3,
+      "input_tokens": 1226,
+      "output_tokens": 33,
+      "unknown_cost_calls": 0,
+      "estimated_usd": 0.000356,
+      "calls": 1,
+      "reason": "insufficient_evidence",
+      "call_errors": []
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "D1",
+      "version": 1,
+      "fingerprint": "e5ec471ff7397239ace7ad71bf8579829d0981deab8843dade3b166b5834d05d"
+    },
+    {
+      "doc_id": "D2",
+      "version": 1,
+      "fingerprint": "2c910c0aa294e42606c13bd321af8aa37950df614a221ce7045f8f32e5d7a221"
+    },
+    {
+      "doc_id": "D3",
+      "version": 1,
+      "fingerprint": "82df08a1bda351de6a3e8475a937b180a3206db84122593a60c4f98966632a81"
+    },
+    {
+      "doc_id": "D4",
+      "version": 1,
+      "fingerprint": "2c4e04920e9d9a8cac361cd7dcbb045af6bcc191993e09d27bd7fddb3cb43a67"
+    },
+    {
+      "doc_id": "D5",
+      "version": 1,
+      "fingerprint": "62a57c77160dba1e762c502868f9dfc57710ddff1013cfe9d781166217456e14"
+    },
+    {
+      "doc_id": "D6",
+      "version": 1,
+      "fingerprint": "6eef7882f5ffb9a15b839e5f8c4348bab062211f459f8dbe4b70a6e3b2e7e402"
+    },
+    {
+      "doc_id": "D7",
+      "version": 1,
+      "fingerprint": "32472d589e81c148cd4e5dc4332f27efd898f3981ff81686a26b2c5578d505f5"
+    },
+    {
+      "doc_id": "D8",
+      "version": 1,
+      "fingerprint": "9582f3ef1858717395a1ddab0e46ac9ba62531aaf91add63232c94fe0726ab91"
+    },
+    {
+      "doc_id": "D9",
+      "version": 1,
+      "fingerprint": "557dc480401c9812867757d7fad963158d6fe31747e7175109fd93a90dd5c4a2"
+    }
+  ],
+  "seconds": 150.38,
+  "reserved_usd": 0.035711
+}

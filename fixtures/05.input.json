@@ -1,0 +1,4 @@
+{
+  "description": "برای یک سفارش دوبار پول کم شده. در بررسی بقیهٔ سفارش‌ها هم تکرار شده.",
+  "log_text": "order=ord-58 entry=deb-a direction=debit state=settled amount=220000\norder=ord-58 entry=deb-b direction=debit state=settled amount=220000\nreconciliation duplicate_settled_debits=true affected_orders=18"
+}

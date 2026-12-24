@@ -1,0 +1,4 @@
+{
+  "description": "مالیات آخرین صورتحساب یک حساب با نرخ فعال جور درنمی‌آید.",
+  "log_text": "account=a-16 tax_table=demo-v4 active_rate=0.08 taxable=100000\naccount=a-16 invoice_table=demo-v4 applied_rate=0.10 tax=10000"
+}

@@ -1,0 +1,16 @@
+.local/
+web/node_modules/
+web/dist/
+snaptriage/static/
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.dump
+*.dat
+*.pem
+*.key
+*.docx
+/PLAN.md
