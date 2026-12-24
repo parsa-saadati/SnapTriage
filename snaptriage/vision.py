@@ -1,5 +1,5 @@
 import base64
-from . import usage
+from . import usage, visual_signals
 import csv
 import os
 import re
@@ -78,17 +78,7 @@ def offline(data):
                 extra = ocr_lines(enlarged.getvalue(), "11", 2)
                 findings.extend(f for f in extra if re.search(r"\d{5,}", f.quote))
                 findings = findings[:24]
-    text = "\n".join(f.quote for f in findings)
-    state = "readable" if findings else "unreadable"
-    signal = "none"
-    if any(word in text for word in ("هواشناسی", "آب‌وهوا", "آفتابی")):
-        state, findings = "irrelevant", []
-    elif "تمدید" in text and re.search(r"\d+[/-]\d+[/-]\d+", text):
-        signal = "renewal_date_visible"
-    elif "رسید" in text and "موفق" in text:
-        signal = "receipt_available"
-    entity = re.search(r"\b(?:sub|ord|demo)-[0-9]+\b", text)
-    return Visual(state=state, signal=signal, entity=entity.group() if entity else None, findings=findings)
+    return Visual(**visual_signals.classify([f.model_dump() for f in findings]))
 
 
 def retry_seconds(value):

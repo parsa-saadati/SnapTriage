@@ -18,7 +18,9 @@ from .decision import critical
 
 def repository():
     name = os.getenv("SNAPTRIAGE_GITHUB_REPO", "").strip()
-    return name if re.fullmatch(r"[\w.-]+/[\w.-]+", name, re.ASCII) else None
+    if any(segment in (".", "..") for segment in name.split("/")):
+        return None
+    return name if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[\w.-]{1,100}", name, re.ASCII) else None
 
 
 def preview(environment, ticket_id):
@@ -88,6 +90,10 @@ def approve(operator, ticket_id, digest, retry=False):
                     VALUES (%s,%s,'queued',%s,%s) ON CONFLICT DO NOTHING""",
             (str(ticket_id), repo, operator.username, Json(info["payload"])),
         )
+        cur.execute("""SELECT payload FROM issue_exports
+                       WHERE ticket_id=%s AND repo=%s FOR UPDATE""", (str(ticket_id), repo))
+        if cur.fetchone()["payload"] != info["payload"]:
+            raise HTTPException(409, "پیش‌نمایش با درخواست ذخیره‌شده یکسان نیست.")
         # Any retry after an uncertain creation needs a separate operator confirmation.
         cur.execute(
             """UPDATE issue_exports SET state=CASE WHEN number IS NOT NULL THEN 'repair'

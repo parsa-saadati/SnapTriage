@@ -1,5 +1,9 @@
 .local/
 web/node_modules/
+playground/node_modules/
+playground/dist/
+playground/.cache/
+.ruff_cache/
 web/dist/
 snaptriage/static/
 .venv/

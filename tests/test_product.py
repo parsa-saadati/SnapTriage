@@ -68,9 +68,24 @@ class ProductTest(ApiDatabaseCase):
                 self.assertEqual(o["evidence"][0]["quote"], line)
         self.assertIsNone(routing.match('{"service":[],"code":"bad"}'))
 
+    def test_changed_export_cannot_replay_stale_approval(self):
+        with patch.dict("os.environ", SNAPTRIAGE_GITHUB_REPO="support/issues",
+                        SNAPTRIAGE_GITHUB_MODE="connector"):
+            url = self.post(load_fixture("02")).json()["url"]
+            self.drain()
+            endpoint = url + "/github-issue"
+            payload = {"digest": self.client.get(endpoint).json()["digest"]}
+            self.assertEqual(self.client.post(endpoint, json=payload).status_code, 202)
+            with db.connection() as cur:
+                cur.execute("UPDATE issue_exports SET payload='{}',state='failed'")
+            result = self.client.post(endpoint, json=payload)
+            self.assertEqual(result.status_code, 409)
+            self.assertEqual(result.json()["code"], "publication_conflict")
+            self.assertEqual(self.client.get(endpoint).json()["delivery"]["state"], "failed")
+
     def test_masking_before_persistence_preserves_retry_semantics(self):
         form = {"description": "Authorization: Bearer abc.xyz", "log_text":
-                'service=storage code=QUOTA_EXCEEDED api_key=synthetic-secret'}
+                'service=storage code=QUOTA_EXCEEDED api_key=synthetic-secret\nCookie: sid=private-cookie'}
         url = self.post(form).json()["url"]
         self.assertEqual(self.post(form).json()["url"], url)
         self.assertEqual(self.post(form | {"description": "Bearer changed"}).status_code, 409)
@@ -78,6 +93,7 @@ class ProductTest(ApiDatabaseCase):
         with db.connection() as cur:
             cur.execute("SELECT to_jsonb(t)::text AS doc FROM tickets t")
             data = cur.fetchone()["doc"]
+        self.assertNotIn("private-cookie", data)
         self.assertNotIn("abc.xyz", data)
         self.assertNotIn("synthetic-secret", data)
         self.assertIn("[redacted]", data)

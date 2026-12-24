@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.datastructures import UploadFile
@@ -74,6 +74,8 @@ async def http_error(request, exc):
              404: "not_found", 405: "method_not_allowed", 409: "idempotency_conflict",
              413: "payload_too_large", 415: "unsupported_media", 422: "invalid_input",
              429: "image_rate_limited", 503: "rate_limiter_unavailable"}
+    if request.url.path.endswith("/github-issue"):
+        codes[409] = "publication_conflict"
     if request.url.path.endswith("/actions"):
         codes[409] = "workflow_conflict"
     if request.url.path.endswith("/login"):
@@ -216,7 +218,7 @@ def ticket_usage(ticket_id: UUID, operator: auth.Operator=Depends(auth.require_l
 
 
 class PublishApproval(BaseModel):
-    digest: str
+    digest: str = Field(min_length=1, max_length=64)
     confirm_retry: bool=False
 
 

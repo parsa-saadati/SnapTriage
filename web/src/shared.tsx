@@ -74,15 +74,7 @@ export function Badge({ value }: { value: string }) {
       className={
         "badge " +
         ({
-          mine: "تیکت‌های من",
-  unassigned: "بدون مسئول",
-  open: "باز",
-  resolved: "حل‌شده",
-  claim: "قبول مسئولیت",
-  release: "آزاد کردن",
-  resolve: "ثبت حل مشکل",
-  reopen: "بازگشایی",
-  Ready: "green",
+          Ready: "green",
           Critical: "red",
           "Needs Human Review": "amber",
           Medium: "amber",
