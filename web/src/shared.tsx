@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScanLine } from "lucide-react";
 
+export const cloud = import.meta.env.MODE === "cloud";
 export const playground = import.meta.env.MODE === "playground";
 export type Row = Record<string, any>;
 export const statusNames: Record<string, string> = {
@@ -91,17 +92,27 @@ export function Badge({ value }: { value: string }) {
 export async function api(path: string, opts: RequestInit = {}): Promise<any> {
   if (playground) return (await import("./playground")).local(path, opts);
   const headers = new Headers(opts.headers),
-    token = sessionStorage.getItem("snap-session");
+    token = !cloud && sessionStorage.getItem("snap-session");
+  if (cloud && opts.method === "POST") {
+    headers.set("X-SnapTriage", "guest");
+    headers.set("Content-Type", "application/json");
+    if (opts.body instanceof FormData) {
+      const file = opts.body.get("image");
+      const lines = file instanceof File ? await (await import("./ocr")).recognize(file) : [];
+      opts = { ...opts, body: JSON.stringify({description: opts.body.get("description"),
+        log: opts.body.get("log_text") || "", lines}) };
+    }
+  }
   if (token) headers.set("Authorization", "Bearer " + token);
   const r = await fetch(path, { ...opts, headers });
   if (!r.ok) {
     const data = await r.json().catch(() => ({}));
-    if (r.status === 401 && !path.endsWith("/login")) {
+    if (!cloud && r.status === 401 && !path.endsWith("/login")) {
       sessionStorage.removeItem("snap-session");
       window.dispatchEvent(new Event("signed-out"));
     }
     throw new Error(
-      (data.message || "پاسخ سرویس معتبر نیست.") +
+      (r.status === 429 && !data.message ? "تعداد درخواست‌ها زیاد است. یک دقیقه صبر کنید." : data.message || "پاسخ سرویس معتبر نیست.") +
         (data.request_id ? " · " + data.request_id.slice(0, 8) : ""),
     );
   }
@@ -126,7 +137,7 @@ export function useLoad(path: string, refresh = 0, poll?: (v: any) => boolean) {
       } catch (e) {
         if (alive) {
           setError((e as Error).message);
-          if (poll) timer = setTimeout(read, 3000);
+          if (!cloud && poll) timer = setTimeout(read, 3000);
         }
       }
     }

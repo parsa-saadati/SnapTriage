@@ -1,0 +1,28 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix web && npm ci --prefix playground --ignore-scripts",
+  "buildCommand": "npm run build --prefix web -- --mode cloud && node prepare.mjs",
+  "outputDirectory": "web/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 20,
+      "includeFiles": "{docs/product/**,snaptriage/**,config/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/v1/:path*", "destination": "/api/index" },
+    { "source": "/docs/:path*", "destination": "/api/index" },
+    { "source": "/api/health", "destination": "/api/index" },
+    { "source": "/api/cleanup", "destination": "/api/index" }
+  ],
+  "crons": [{ "path": "/api/cleanup", "schedule": "15 4 * * *" }],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+    ]}
+  ]
+}

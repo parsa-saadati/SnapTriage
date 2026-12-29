@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   api,
+  cloud,
   playground,
   Badge,
   fa,
@@ -227,7 +228,7 @@ export function Ticket({ id, lead, username }: { id: string; lead: boolean; user
             تیکت‌ها / {id.slice(0, 8)}
           </a>
           <h1>{t.description}</h1>
-          {playground && <a className="tryagain" href="#/new">تحلیل یک گزارش دیگر ←</a>}
+          {(playground || cloud) && <a className="tryagain" href="#/new">تحلیل یک گزارش دیگر ←</a>}
         </div>
         <Badge value={t.status} />
       </div>
@@ -325,7 +326,7 @@ export function Ticket({ id, lead, username }: { id: string; lead: boolean; user
               <Clock3 />
               مسیر پردازش
             </h3>
-            {!playground && <p>انتظار تا اولین پردازش: {elapsed(t.created_at, t.history.find((e: Row) => e.event === "started")?.at)}</p>}
+            {!playground && !cloud && <p>انتظار تا اولین پردازش: {elapsed(t.created_at, t.history.find((e: Row) => e.event === "started")?.at)}</p>}
             {terminal(t.status) && <p>زمان ثبت تا نتیجه: {elapsed(t.created_at, t.updated_at)}</p>}
             <div className="timeline">
               {t.history.map((e: Row, i: number) => (
@@ -349,7 +350,7 @@ export function Ticket({ id, lead, username }: { id: string; lead: boolean; user
               ))}
             </div>
           </section>
-          {!playground && terminal(t.status) && <Publish id={id} />}
+          {!cloud && !playground && terminal(t.status) && <Publish id={id} />}
           {lead && terminal(t.status) && (
             <section className="panel block">
               <button onClick={() => showUsage(!usage)}>
@@ -378,9 +379,9 @@ function Calls({ id }: { id: string }) {
             {r.model} · {r.tariff}
           </small>
           <span>
-            {r.cost_usd == null ? "هزینه نامعلوم" : money(r.cost_usd) + " دلار"}{" "}
+            {!cloud && <>{r.cost_usd == null ? "هزینه نامعلوم" : money(r.cost_usd) + " دلار"}{" "}
             · {num(r.input_tokens)} ورودی / {num(r.output_tokens)} خروجی ·{" "}
-            {num(r.cached_tokens)} کش‌شده ·{" "}
+            {num(r.cached_tokens)} کش‌شده ·{" "}</>}
             {r.ended_at
               ? num(
                   new Date(r.ended_at).getTime() -
@@ -396,6 +397,22 @@ function Calls({ id }: { id: string }) {
 export function Dashboard() {
   const [days, setDays] = useState(7),
     { data: r, error } = useLoad("/v1/metrics?days=" + days);
+  if (cloud) return <>
+    <div className="heading"><h1>پایش سرویس</h1></div>
+    <Notice text={error} />
+    {r && <section className="panel block">
+      <h3>فعالیت همین نشست</h3>
+      <div className="facts">
+        <span>ثبت‌شده · {num(r.tickets)}</span><span>حل‌شده · {num(r.resolved)}</span>
+        <span>بررسی انسانی · {num(r.reviews)}</span>
+      </div>
+      <p>میانگین زمان تحلیل در سرور · {num(r.analysis_seconds * 1000)} میلی‌ثانیه</p>
+      {r.stages.map((s: Row) => <div key={s.stage} className="pair">
+        <span>{stages[s.stage]}</span><strong>{num(s.count)} اجرا</strong>
+      </div>)}
+      {!r.tickets && <a href="#/new">اولین گزارش را تحلیل کنید ←</a>}
+    </section>}
+  </>;
   return (
     <>
       <div className="heading">

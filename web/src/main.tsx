@@ -25,6 +25,7 @@ import "@fontsource-variable/vazirmatn";
 import {
   api,
   playground,
+  cloud,
   Badge,
   Brand,
   fa,
@@ -132,6 +133,7 @@ function Login({ done }: { done: () => void }) {
     </main>
   );
 }
+const guest = playground || cloud;
 const repo = "https://github.com/parsa-saadati/SnapTriage";
 const scenarios = [
   ["پرداخت ناموفق", "پس از پرداخت، بیشتر سفارش‌ها با خطا مواجه می‌شوند.",
@@ -178,14 +180,14 @@ function NewTicket() {
   }
   return (
     <>
-      {playground ? (
+      {guest ? (
         <div className="intro">
           <h1>از گزارش مشتری تا تشخیص مشکل</h1>
           <p>یک نمونه را انتخاب کنید یا گزارش خودتان را بنویسید. با «ثبت و تحلیل» شدت، تیم مسئول و شواهد را ببینید.</p>
         </div>
       ) : <Heading title="ثبت تیکت" />}
-      <div className={playground ? "sandbox" : ""}>
-      {playground && (
+      <div className={guest ? "sandbox" : ""}>
+      {guest && (
         <div className="choices">
           <h3><Sparkles size={18} /> انتخاب سناریو</h3>
           <div className="cases">
@@ -194,7 +196,7 @@ function NewTicket() {
                 selectSample(i); reset(attempt+1); setName(""); setErr(""); setKey(crypto.randomUUID());
               }}>{title}</button>)}
           </div>
-          <p><LockKeyhole size={15} /> پردازش در همین مرورگر انجام می‌شود. با بازخوانی صفحه، گزارش‌ها پاک می‌شوند.</p>
+          <p><LockKeyhole size={15} /> {cloud ? "فقط دادهٔ ساختگی وارد کنید. متن گزارش، لاگ و متن استخراج‌شده از تصویر به سرور می‌روند. هر نشست یک ساعت و حداکثر ۵ تیکت است. پاک‌سازی روزانه انجام می‌شود." : "پردازش در همین مرورگر انجام می‌شود. با بازخوانی صفحه، گزارش‌ها پاک می‌شوند."}</p>
         </div>
       )}
       <form
@@ -207,7 +209,8 @@ function NewTicket() {
           شرح مشکل
           <textarea
             required
-            defaultValue={playground ? scenarios[sample][1] : ""}
+            defaultValue={guest ? scenarios[sample][1] : ""}
+            maxLength={cloud ? 600 : undefined}
             name="description"
             placeholder="کاربر چه مشکلی را در کدام مرحله دیده است؟"
             rows={3}
@@ -217,7 +220,8 @@ function NewTicket() {
           لاگ فنی
           <textarea
             dir="ltr"
-            defaultValue={playground ? scenarios[sample][2] : ""}
+            defaultValue={guest ? scenarios[sample][2] : ""}
+            maxLength={cloud ? 4096 : undefined}
             name="log_text"
             rows={5}
             placeholder="Paste log lines…"
@@ -237,10 +241,10 @@ function NewTicket() {
         <Notice text={err} />
         <button className="primary" disabled={busy}>
           <Send size={16} />
-          {busy ? (playground ? "در حال تحلیل…" : "در حال ثبت…") : "ثبت و تحلیل"}
+          {busy ? (guest ? "در حال تحلیل…" : "در حال ثبت…") : "ثبت و تحلیل"}
         </button>
-        {playground && busy && <p className="progress" role="status">
-          {name ? "در حال آماده‌سازی تشخیص متن تصویر…" : "موتور پایتون در حال اجراست. بار اول کمی زمان می‌برد."}
+        {guest && busy && <p className="progress" role="status">
+          {name ? "در حال آماده‌سازی تشخیص متن تصویر…" : cloud ? "تحلیل روی سرور و ذخیرهٔ تیکت…" : "موتور پایتون در حال اجراست. بار اول کمی زمان می‌برد."}
         </p>}
       </form>
       </div>
@@ -272,6 +276,7 @@ function Tickets() {
     [v, setV] = useState(0);
   const [query, setQuery] = useState("");
   useEffect(() => {
+    if (cloud) return;
     const timer = setTimeout(() => {
       setOffset(0);
       setFilters((prev) => ({ ...prev, q: query.trim() }));
@@ -280,7 +285,12 @@ function Tickets() {
   }, [query]);
   const q = new URLSearchParams({ limit: "12", offset: String(offset) });
   for (const [k, val] of Object.entries(filters)) if (val) q.set(k, val);
-  const { data, error } = useLoad("/v1/tickets?" + q, v);
+  const { data: inbox, error } = useLoad("/v1/tickets?" + q, v);
+  const needle = query.trim().toLowerCase();
+  const data = cloud && inbox && needle ? {
+    ...inbox, items: inbox.items.filter((item: Row) =>
+      item.description.toLowerCase().includes(needle) || item.id.startsWith(needle)),
+  } : inbox;
   return (
     <>
       <Heading
@@ -301,7 +311,7 @@ function Tickets() {
           </label>
           {Object.entries({
             scope: ["پیگیری", "open", "mine", "unassigned", "resolved"],
-            status: [
+            status: cloud ? ["وضعیت", "Ready", "Needs Human Review"] : [
               "وضعیت",
               "Queued",
               "Analyzing Log",
@@ -396,11 +406,12 @@ function App() {
   const [me, setMe] = useState<Row | null>(null),
     [loaded, setLoaded] = useState(false),
     [authErr, setAuthErr] = useState(""),
-    [path, setPath] = useState(location.hash.slice(1) || (playground ? "/new" : "/tickets"));
+    [path, setPath] = useState(location.hash.slice(1) || (guest ? "/new" : "/tickets"));
   async function identify() {
     try {
       setAuthErr("");
-      if (playground) {
+      if (cloud) setMe(await api("/v1/me"));
+      else if (playground) {
         setMe({ username: "Guest", role: "operator", environment: "Playground" });
         void import("./playground");
       } else if (sessionStorage.getItem("snap-session")) setMe(await api("/v1/me"));
@@ -413,7 +424,7 @@ function App() {
   useEffect(() => {
     void identify();
     const route = () => {
-      setPath(location.hash.slice(1) || (playground ? "/new" : "/tickets"));
+      setPath(location.hash.slice(1) || (guest ? "/new" : "/tickets"));
       window.scrollTo(0, 0);
     },
       out = () => setMe(null);
@@ -425,6 +436,13 @@ function App() {
     };
   }, []);
   if (!loaded) return <main className="pad">در حال اتصال…</main>;
+  if (!me && cloud) return (
+    <main className="pad">
+      <Brand /><Notice text={authErr} />
+      <button onClick={identify}>تلاش دوباره</button>{" "}
+      <a href="https://parsa-saadati.github.io/SnapTriage/">نسخهٔ مرورگری</a>
+    </main>
+  );
   if (!me)
     return (
       <>
@@ -432,11 +450,12 @@ function App() {
         <Login done={identify} />
       </>
     );
+  const canMeasure = cloud || me.role === "lead";
   const detail = /^\/tickets\/[a-f0-9-]{36}$/i.test(path),
-    dash = path === "/metrics" && me.role === "lead",
+    dash = path === "/metrics" && canMeasure,
     isNew = path === "/new";
   return (
-    <div className={playground ? "shell public" : "shell"}>
+    <div className={guest ? "shell public" : "shell"}>
       <aside>
         <Brand />
         <div className="env">
@@ -452,14 +471,14 @@ function App() {
             <Plus />
             ثبت تیکت
           </a>
-          {me.role === "lead" && (
+          {canMeasure && (
             <a className={dash ? "active" : ""} href="#/metrics">
               <BarChart3 />
               پایش سرویس
             </a>
           )}
         </nav>
-        {playground ? <div className="sidebottom resources">
+        {guest ? <div className="sidebottom resources">
           <a href={repo} target="_blank" rel="noreferrer"><GitBranch size={17} /> GitHub</a>
           <a href="https://raw.githubusercontent.com/parsa-saadati/SnapTriage/main/docs/media/snaptriage.mp4"
             target="_blank" rel="noreferrer"><PlayCircle size={17} /> ویدئوی معرفی</a>
@@ -503,10 +522,14 @@ function App() {
                   : "تیکت‌ها"}
           </span>
           <span className="envtag" dir="ltr">
-            {playground ? "On-device · Python + OCR" : me.environment}
+            {cloud ? "FastAPI · Guest" : guest ? "On-device · Python + OCR" : me.environment}
           </span>
         </header>
         <div className="content">
+          {cloud && <div className="cloud-note">
+            <span>نشست مهمان · {me.expires_at ? "دسترسی تا " + new Date(me.expires_at * 1000).toLocaleTimeString("fa-IR", {hour:"2-digit", minute:"2-digit"}) : ""}</span>
+            <a href="https://parsa-saadati.github.io/SnapTriage/">نسخهٔ مرورگری بدون ارسال داده ↗</a>
+          </div>}
           {dash ? (
             <Dashboard />
           ) : isNew ? (
@@ -516,7 +539,7 @@ function App() {
               key={path}
               id={path.split("/")[2]}
               username={me.username}
-              lead={me.role === "lead"}
+              lead={canMeasure}
             />
           ) : (
             <Tickets />
